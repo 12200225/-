@@ -1,0 +1,2595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0d2f23">
+  <meta name="description" content="适用于 30 岁（含）以下的体测成绩计算器。输入长跑、10米×4往返跑和力量成绩，查看单项得分、满分线与扣分明细。">
+  <title>成绩计算器 · 30 岁（含）以下</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2311382a'/%3E%3Cpath d='M17 22h30M17 32h24M17 42h30' stroke='%23d8ff73' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --ink: #16251d;
+      --ink-soft: #33483c;
+      --muted: #5f6f65;
+      --paper: #f2f4ee;
+      --surface: #ffffff;
+      --surface-soft: #f7f9f5;
+      --line: #dfe6da;
+      --line-strong: #c9d4c5;
+      --green-950: #0b281d;
+      --green-900: #0f3225;
+      --green-800: #143d2c;
+      --green-700: #1d5c42;
+      --green-600: #2a7554;
+      --lime: #d8ff73;
+      --danger: #a23c20;
+      --danger-soft: #fff6f1;
+      --info: #355c47;
+      --info-line: #d8e6d6;
+      --info-soft: #f4f9f2;
+      --run: #23724f;
+      --run-soft: #e9f6ef;
+      --blue: #2a59bd;
+      --blue-soft: #edf2ff;
+      --orange: #b95021;
+      --orange-deep: #8a3a16;
+      --orange-soft: #fff0e7;
+      --shadow: 0 28px 64px -36px rgba(13, 44, 33, 0.36), 0 2px 7px rgba(13, 44, 33, 0.04);
+      --font-sans: "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --font-num: "SF Pro Display", "Segoe UI", "Helvetica Neue", Arial, var(--font-sans);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+      background: var(--lime);
+      color: var(--green-950);
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, label {
+      touch-action: manipulation;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    .skip-link {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      z-index: 100;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--lime);
+      color: var(--green-950);
+      font-size: 13px;
+      font-weight: 800;
+      text-decoration: none;
+      transform: translateY(-160%);
+      transition: transform 0.18s ease;
+    }
+
+    .skip-link:focus {
+      transform: translateY(0);
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 24px 0 112px;
+      background:
+        radial-gradient(circle at 82% 28%, rgba(216, 255, 115, 0.14), transparent 27%),
+        linear-gradient(126deg, #0b281e 0%, #123b2b 55%, #0d3023 100%);
+      color: #f4faf5;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(112deg, transparent 0 88px, rgba(255, 255, 255, 0.035) 88px 90px);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 48%, #000 100%);
+      mask-image: linear-gradient(90deg, transparent 0, #000 48%, #000 100%);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -172px;
+      right: -148px;
+      width: 440px;
+      height: 440px;
+      border: 1px solid rgba(216, 255, 115, 0.22);
+      border-radius: 50%;
+      box-shadow: 0 0 0 54px rgba(216, 255, 115, 0.035), 0 0 0 108px rgba(216, 255, 115, 0.024);
+      pointer-events: none;
+    }
+
+    .hero .wrap {
+      position: relative;
+      z-index: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: var(--lime);
+      color: var(--green-950);
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: inset 0 -3px 0 rgba(13, 44, 33, 0.14);
+    }
+
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-name {
+      color: #fff;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
+    .brand-en {
+      margin-top: 4px;
+      color: rgba(236, 247, 238, 0.5);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+    }
+
+    .scope-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid rgba(216, 255, 115, 0.26);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.055);
+      color: rgba(244, 251, 245, 0.9);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .scope-chip::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 0 4px rgba(216, 255, 115, 0.12);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 286px;
+      align-items: end;
+      gap: 48px;
+      margin-top: clamp(46px, 6.5vw, 82px);
+    }
+
+    .hero-copy {
+      max-width: 760px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 18px;
+      color: var(--lime);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.17em;
+      line-height: 1.4;
+    }
+
+    .hero-eyebrow::before {
+      content: "";
+      width: 26px;
+      height: 1px;
+      background: var(--lime);
+    }
+
+    h1 {
+      margin: 0;
+      color: #f8fcf8;
+      font-size: clamp(3.15rem, 5.6vw, 5rem);
+      font-weight: 800;
+      letter-spacing: -0.055em;
+      line-height: 1.05;
+      text-wrap: balance;
+    }
+
+    h1 em {
+      color: var(--lime);
+      font-style: normal;
+    }
+
+    .hero-lede {
+      max-width: 580px;
+      margin: 22px 0 0;
+      color: rgba(239, 248, 241, 0.73);
+      font-size: 16px;
+      line-height: 1.8;
+      text-wrap: pretty;
+    }
+
+    .hero-ticket {
+      position: relative;
+      overflow: hidden;
+      align-self: end;
+      padding: 20px 20px 18px;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 24px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.115), rgba(255, 255, 255, 0.04));
+      box-shadow: 0 34px 64px -40px rgba(0, 0, 0, 0.55);
+      -webkit-backdrop-filter: blur(7px);
+      backdrop-filter: blur(7px);
+    }
+
+    .hero-ticket::before {
+      content: "";
+      position: absolute;
+      right: -52px;
+      bottom: -74px;
+      width: 180px;
+      height: 180px;
+      border: 23px solid rgba(216, 255, 115, 0.075);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .ticket-top {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: rgba(235, 248, 237, 0.5);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.15em;
+    }
+
+    .ticket-number {
+      position: relative;
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin: 9px 0 16px;
+      color: var(--lime);
+      font-family: var(--font-num);
+      font-size: 66px;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+
+    .ticket-number span {
+      color: rgba(238, 249, 240, 0.58);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .ticket-list {
+      position: relative;
+      display: grid;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .ticket-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+      color: rgba(237, 248, 239, 0.62);
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .ticket-list b {
+      color: rgba(247, 252, 247, 0.89);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .page-main {
+      position: relative;
+      z-index: 2;
+      margin-top: -72px;
+      padding-bottom: 22px;
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+      align-items: stretch;
+      gap: 20px;
+    }
+
+    .panel {
+      border: 1px solid rgba(215, 225, 212, 0.9);
+      border-radius: 28px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .form-panel, .result-panel {
+      padding: 28px;
+    }
+
+    .result-panel {
+      display: flex;
+      flex-direction: column;
+      scroll-margin-top: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      margin-bottom: 22px;
+    }
+
+    .panel-head > div {
+      min-width: 0;
+    }
+
+    .step {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      min-width: 38px;
+      height: 38px;
+      padding: 0 9px;
+      border: 1px solid #dbe7d7;
+      border-radius: 12px;
+      background: #f3f9f0;
+      color: var(--green-700);
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.28;
+    }
+
+    .panel-head h2:focus {
+      outline: none;
+    }
+
+    .panel-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+      text-wrap: pretty;
+      word-break: keep-all;
+    }
+
+    .group-set {
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+    }
+
+    .group-legend {
+      display: block;
+      width: 100%;
+      margin: 0 0 10px;
+      padding: 0;
+      color: var(--ink-soft);
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    .group-options {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .group-option {
+      position: relative;
+      display: block;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .group-option input {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .group-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 62px;
+      padding: 11px 12px;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      background: #fbfcf9;
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .group-option:hover .group-card {
+      border-color: var(--line-strong);
+      background: #f9fbf7;
+    }
+
+    .group-option input:checked + .group-card {
+      border-color: var(--green-700);
+      background: #f2f9f3;
+      box-shadow: 0 0 0 3px rgba(29, 92, 66, 0.075);
+    }
+
+    .group-option input:focus-visible + .group-card {
+      outline: 3px solid rgba(29, 92, 66, 0.34);
+      outline-offset: 2px;
+    }
+
+    .group-symbol {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: #edf2eb;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .group-option input:checked + .group-card .group-symbol {
+      background: var(--green-900);
+      color: var(--lime);
+    }
+
+    .group-copy {
+      display: block;
+      min-width: 0;
+    }
+
+    .group-copy strong {
+      display: block;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 750;
+      line-height: 1.3;
+    }
+
+    .group-copy small {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .field {
+      min-width: 0;
+      padding: 13px 14px 12px;
+      border: 1.5px solid transparent;
+      border-radius: 18px;
+      background: var(--surface-soft);
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field--wide {
+      grid-column: 1 / -1;
+    }
+
+    .field:hover {
+      background: #f5f8f2;
+    }
+
+    .field:focus-within {
+      border-color: #bfd0bd;
+      background: #fff;
+      box-shadow: 0 10px 28px -22px rgba(13, 44, 33, 0.5);
+    }
+
+    .field.has-error {
+      border-color: #e8bbab;
+      background: #fffaf7;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-bottom: 9px;
+    }
+
+    .field-title {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 4px;
+      min-width: 0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 750;
+      line-height: 1.4;
+    }
+
+    .field-sub {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+
+    .full-mark {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #e8f3e8;
+      color: var(--green-700);
+      font-size: 10px;
+      font-weight: 650;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-shell {
+      display: flex;
+      align-items: center;
+      flex: 1 0 0;
+      min-width: 0;
+      min-height: 49px;
+      padding: 0 11px;
+      border: 1px solid #dbe4d8;
+      border-radius: 12px;
+      background: #fff;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .field.has-error .input-shell {
+      border-color: #e1aa96;
+    }
+
+    .input-shell:focus-within {
+      border-color: var(--green-600);
+      box-shadow: 0 0 0 3px rgba(42, 117, 84, 0.1);
+    }
+
+    .input-shell input {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 0;
+      border: 0;
+      border-radius: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-num);
+      font-size: 21px;
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .input-shell input::placeholder {
+      color: #a3afa5;
+      font-weight: 500;
+      opacity: 1;
+    }
+
+    .input-shell .unit {
+      flex: 0 0 auto;
+      margin-left: 5px;
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+
+    .field-error {
+      margin: 8px 0 0;
+      color: var(--danger);
+      font-size: 11.5px;
+      font-weight: 550;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .field-error:empty {
+      display: none;
+    }
+
+    .form-error {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 14px 0 0;
+      padding: 10px 12px;
+      border: 1px solid #ecc1b2;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .form-error::before {
+      content: "!";
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 17px;
+      height: 17px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #fff;
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .form-actions {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 49px;
+      padding: 12px 17px;
+      border-radius: 14px;
+      font-size: 14px;
+      font-weight: 750;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: transform 0.16s ease, background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid rgba(29, 92, 66, 0.35);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      flex: 1 1 auto;
+      border: 1px solid var(--green-950);
+      background: var(--green-950);
+      color: #fff;
+      box-shadow: 0 16px 26px -20px rgba(13, 44, 33, 0.85);
+    }
+
+    .btn-primary:hover {
+      background: #184b37;
+      transform: translateY(-1px);
+      box-shadow: 0 18px 28px -18px rgba(13, 44, 33, 0.75);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary svg {
+      width: 17px;
+      height: 17px;
+      color: var(--lime);
+      transition: transform 0.18s ease;
+    }
+
+    .btn-primary:hover svg {
+      transform: translateX(3px);
+    }
+
+    .btn-secondary {
+      flex: 0 0 auto;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink-soft);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--line-strong);
+      background: #f6f8f3;
+    }
+
+    .btn-secondary svg {
+      width: 15px;
+      height: 15px;
+    }
+
+    .local-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 13px 0 0;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .local-note svg {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      margin-top: 2px;
+      color: var(--green-600);
+    }
+
+    .result-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .result-empty {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 384px;
+      padding: 12px 8px 8px;
+      text-align: center;
+    }
+
+    .empty-visual {
+      position: relative;
+      width: 178px;
+      height: 158px;
+      margin-bottom: 18px;
+    }
+
+    .empty-gauge {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: grid;
+      place-items: center;
+      width: 134px;
+      height: 134px;
+      border-radius: 50%;
+      background: repeating-conic-gradient(#d8e3d4 0 1.5deg, transparent 1.5deg 11deg);
+      transform: translate(-50%, -50%);
+    }
+
+    .empty-gauge::before {
+      content: "";
+      position: absolute;
+      inset: 11px;
+      border: 1px solid #edf2e9;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    .empty-gauge-text {
+      position: relative;
+      text-align: center;
+    }
+
+    .empty-gauge-text strong {
+      display: block;
+      color: var(--ink);
+      font-family: var(--font-num);
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.06em;
+      line-height: 1;
+    }
+
+    .empty-gauge-text small {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+    }
+
+    .empty-chip {
+      position: absolute;
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      border: 3px solid #fff;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 850;
+      line-height: 1;
+      box-shadow: 0 10px 20px -14px rgba(13, 44, 33, 0.42);
+    }
+
+    .empty-chip--run {
+      top: 4px;
+      right: 7px;
+      background: var(--run-soft);
+      color: var(--run);
+    }
+
+    .empty-chip--shuttle {
+      right: 0;
+      bottom: 6px;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .empty-chip--strength {
+      top: 25px;
+      left: 0;
+      background: var(--orange-soft);
+      color: var(--orange);
+    }
+
+    .result-empty h3 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.4;
+    }
+
+    .result-empty p {
+      max-width: 340px;
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.75;
+      text-wrap: pretty;
+    }
+
+    .result-alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 15px;
+      padding: 11px 12px;
+      border: 1px solid #ecc1b2;
+      border-radius: 13px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.55;
+    }
+
+    .result-alert[data-tone="info"] {
+      border-color: var(--info-line);
+      background: var(--info-soft);
+      color: var(--info);
+    }
+
+    .result-alert__mark {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 18px;
+      height: 18px;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--danger);
+      color: #fff;
+      font-family: var(--font-num);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .result-alert[data-tone="info"] .result-alert__mark {
+      background: var(--green-600);
+    }
+
+    .result-alert p {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .score-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .score-card {
+      --tone: var(--run);
+      --tone-soft: var(--run-soft);
+      padding: 15px 16px 14px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fff 0%, #fbfcfa 100%);
+      animation: card-in 0.38s ease-out both;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    .score-card[data-tone="shuttle"] {
+      --tone: var(--blue);
+      --tone-soft: var(--blue-soft);
+    }
+
+    .score-card[data-tone="strength"] {
+      --tone: var(--orange);
+      --tone-soft: var(--orange-soft);
+    }
+
+    .score-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .score-glyph {
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--tone-soft);
+      color: var(--tone);
+      font-size: 13px;
+      font-weight: 850;
+      line-height: 1;
+    }
+
+    .score-name {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-top: 1px;
+    }
+
+    .score-name h3 {
+      margin: 0;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+      word-break: keep-all;
+    }
+
+    .score-name p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+
+    .score-block {
+      display: flex;
+      align-items: baseline;
+      flex: 0 0 auto;
+      gap: 3px;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .score-number {
+      font-family: var(--font-num);
+      font-size: 30px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.055em;
+      line-height: 0.95;
+    }
+
+    .score-unit {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 500;
+    }
+
+    .score-track {
+      height: 6px;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #e9eee7;
+    }
+
+    .score-fill {
+      display: block;
+      width: var(--score, 0%);
+      height: 100%;
+      border-radius: inherit;
+      background: var(--tone);
+      animation: bar-in 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+      animation-delay: 0.12s;
+    }
+
+    .score-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 11px;
+    }
+
+    .score-meta > div {
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid #edf2ea;
+      border-radius: 11px;
+      background: var(--surface-soft);
+    }
+
+    .score-meta small {
+      display: block;
+      margin-bottom: 2px;
+      color: var(--muted);
+      font-size: 9.5px;
+      line-height: 1.3;
+    }
+
+    .score-meta strong {
+      display: block;
+      overflow: hidden;
+      color: var(--ink);
+      font-family: var(--font-num);
+      font-size: 12.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .score-deduction {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: var(--tone-soft);
+      color: var(--ink-soft);
+      font-size: 11px;
+      line-height: 1.5;
+    }
+
+    .score-deduction span {
+      min-width: 0;
+      word-break: keep-all;
+    }
+
+    .score-deduction strong {
+      flex: 0 0 auto;
+      color: var(--orange-deep);
+      font-size: 11.5px;
+      font-weight: 750;
+      line-height: 1.45;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .score-deduction.is-perfect strong {
+      color: var(--run);
+    }
+
+    .result-footnote {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      margin: 16px 0 0;
+      padding-top: 13px;
+      border-top: 1px solid #edf1e9;
+      color: var(--muted);
+      font-size: 10.5px;
+      line-height: 1.65;
+    }
+
+    .result-footnote svg {
+      flex: 0 0 auto;
+      width: 14px;
+      height: 14px;
+      margin-top: 1px;
+      color: var(--green-600);
+    }
+
+    .footer {
+      padding: 4px 0 28px;
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+      color: var(--muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 20px;
+      padding-top: 4px;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    .footer-brand {
+      color: var(--ink-soft);
+      font-weight: 700;
+    }
+
+    .noscript {
+      margin: 18px auto 0;
+      padding: 12px 14px;
+      border: 1px solid #ecc1b2;
+      border-radius: 12px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .noscript-wrap {
+      width: min(1180px, calc(100% - 48px));
+      margin-inline: auto;
+    }
+
+    @keyframes card-in {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes bar-in {
+      from {
+        width: 0%;
+      }
+    }
+
+    @media (max-width: 1040px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr) 250px;
+        gap: 32px;
+      }
+
+      .hero-ticket {
+        padding: 17px 17px 15px;
+      }
+
+      .ticket-number {
+        font-size: 57px;
+      }
+    }
+
+    @media (max-width: 940px) {
+      .hero {
+        padding-bottom: 108px;
+      }
+
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0;
+        margin-top: 42px;
+      }
+
+      .hero-ticket {
+        display: none;
+      }
+
+      .page-main {
+        margin-top: -72px;
+      }
+
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+      }
+
+      .result-empty {
+        min-height: 320px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .wrap, .noscript-wrap {
+        width: calc(100% - 32px);
+      }
+
+      .hero {
+        padding: 16px 0 94px;
+      }
+
+      .brand-mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        font-size: 18px;
+      }
+
+      .brand-name {
+        font-size: 16px;
+      }
+
+      .brand-en {
+        font-size: 8px;
+      }
+
+      .scope-chip {
+        padding: 7px 11px;
+        font-size: 11px;
+      }
+
+      .hero-grid {
+        margin-top: 35px;
+      }
+
+      .hero-eyebrow {
+        margin-bottom: 14px;
+        font-size: 10px;
+        letter-spacing: 0.13em;
+      }
+
+      h1 {
+        font-size: clamp(2.15rem, 11vw, 3rem);
+        line-height: 1.08;
+      }
+
+      .hero-lede {
+        margin-top: 16px;
+        font-size: 13.5px;
+        line-height: 1.75;
+      }
+
+      .page-main {
+        margin-top: -62px;
+      }
+
+      .form-panel, .result-panel {
+        padding: 20px;
+        border-radius: 23px;
+      }
+
+      .panel-head {
+        gap: 11px;
+        margin-bottom: 18px;
+      }
+
+      .step {
+        min-width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        font-size: 10px;
+      }
+
+      .panel-head h2 {
+        font-size: 20px;
+      }
+
+      .panel-head p {
+        font-size: 12px;
+      }
+
+      .group-card {
+        min-height: 58px;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      .group-symbol {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        font-size: 12px;
+      }
+
+      .group-copy strong {
+        font-size: 13px;
+      }
+
+      .group-copy small {
+        font-size: 10px;
+      }
+
+      .field-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .field {
+        padding: 12px 13px 11px;
+      }
+
+      .field--wide {
+        grid-column: auto;
+      }
+
+      .field-title {
+        font-size: 12.5px;
+      }
+
+      .result-empty {
+        min-height: 304px;
+        padding-inline: 0;
+      }
+
+      .footer {
+        padding-bottom: max(22px, env(safe-area-inset-bottom));
+      }
+    }
+
+    @media (max-width: 400px) {
+      .brand-en {
+        display: none;
+      }
+
+      .topbar {
+        gap: 10px 12px;
+      }
+
+      .form-panel, .result-panel {
+        padding: 17px;
+      }
+
+      .group-options {
+        gap: 8px;
+      }
+
+      .group-card {
+        gap: 7px;
+        padding: 9px;
+      }
+
+      .group-copy small {
+        font-size: 10px;
+      }
+
+      .form-actions {
+        gap: 8px;
+      }
+
+      .btn {
+        padding-inline: 13px;
+        font-size: 13.5px;
+      }
+
+      .btn-secondary {
+        padding-inline: 12px;
+      }
+
+      .score-card {
+        padding: 14px 13px 13px;
+      }
+
+      .score-number {
+        font-size: 27px;
+      }
+
+      .score-glyph {
+        width: 35px;
+        height: 35px;
+      }
+
+      .score-deduction {
+        font-size: 10.5px;
+      }
+
+      .score-deduction strong {
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .group-options {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .group-card {
+        gap: 10px;
+        padding: 11px 12px;
+      }
+
+      .group-symbol {
+        width: 34px;
+        height: 34px;
+        border-radius: 11px;
+        font-size: 13px;
+      }
+
+      .group-copy strong {
+        font-size: 14px;
+      }
+
+      .group-copy small {
+        font-size: 10.5px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .form-panel, .result-panel {
+        padding: 15px;
+        border-radius: 21px;
+      }
+
+      .input-shell input {
+        font-size: 19px;
+      }
+
+      .score-top {
+        gap: 8px;
+      }
+
+      .score-glyph {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+      }
+
+      .score-number {
+        font-size: 25px;
+      }
+
+      .score-name h3 {
+        font-size: 13px;
+      }
+
+      .score-name p {
+        font-size: 10px;
+      }
+
+      .form-actions {
+        gap: 7px;
+      }
+
+      .btn {
+        padding-inline: 11px;
+      }
+    }
+
+    @media (max-width: 300px) {
+      .score-top {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        grid-template-areas:
+          "glyph name"
+          "glyph score";
+        align-items: start;
+        gap: 5px 8px;
+      }
+
+      .score-glyph {
+        grid-area: glyph;
+      }
+
+      .score-name {
+        grid-area: name;
+        padding-top: 0;
+      }
+
+      .score-block {
+        grid-area: score;
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 310px) {
+      .score-deduction {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+      }
+
+      .score-deduction strong {
+        text-align: left;
+        white-space: normal;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到算分内容</a>
+
+  <header class="hero">
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">分</span>
+          <span class="brand-copy">
+            <span class="brand-name">体测算分</span>
+            <span class="brand-en">FITNESS TEST SCORE</span>
+          </span>
+        </div>
+        <span class="scope-chip">30 岁（含）以下适用</span>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">FITNESS TEST · SINGLE SCORE</p>
+          <h1>成绩<em>计算器</em></h1>
+          <p class="hero-lede">适用于 30 岁（含）以下。填写任意一项或全部三项成绩，查看单项得分、满分线与扣分明细。</p>
+        </div>
+
+        <aside class="hero-ticket" aria-hidden="true">
+          <div class="ticket-top">
+            <span>单项评分</span>
+            <span>SINGLE SCORE</span>
+          </div>
+          <div class="ticket-number">100<span>分 · 满分</span></div>
+          <ul class="ticket-list">
+            <li><span>长跑</span><b>1000 m / 800 m</b></li>
+            <li><span>10 m × 4 往返</span><b>速度</b></li>
+            <li><span>力量</span><b>次数</b></li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <noscript>
+    <div class="noscript-wrap">
+      <div class="noscript">本工具需要启用 JavaScript 才能在浏览器中计算分数，请启用后刷新页面。</div>
+    </div>
+  </noscript>
+
+  <main class="wrap page-main" id="main-content" tabindex="-1">
+    <div class="workspace">
+      <section class="panel form-panel" aria-labelledby="form-title">
+        <header class="panel-head">
+          <span class="step" aria-hidden="true">01</span>
+          <div>
+            <h2 id="form-title">录入成绩</h2>
+            <p>任填一项或全部三项，用时最多保留 1 位小数。</p>
+          </div>
+        </header>
+
+        <form id="score-form" novalidate>
+          <fieldset class="group-set">
+            <legend class="group-legend">组别</legend>
+            <div class="group-options">
+              <label class="group-option">
+                <input type="radio" name="group" value="male" checked>
+                <span class="group-card">
+                  <span class="group-symbol" aria-hidden="true">男</span>
+                  <span class="group-copy">
+                    <strong>男子组</strong>
+                    <small>1000 米 · 俯卧撑</small>
+                  </span>
+                </span>
+              </label>
+              <label class="group-option">
+                <input type="radio" name="group" value="female">
+                <span class="group-card">
+                  <span class="group-symbol" aria-hidden="true">女</span>
+                  <span class="group-copy">
+                    <strong>女子组</strong>
+                    <small>800 米 · 仰卧起坐</small>
+                  </span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field-grid">
+            <div class="field field--wide" id="field-run">
+              <div class="field-head">
+                <span class="field-title">长跑 <span class="field-sub" id="run-distance">1000 米</span></span>
+                <span class="full-mark" id="run-full-mark">满分 4′25″</span>
+              </div>
+              <div class="input-row">
+                <label class="sr-only" for="run-min">长跑分钟数</label>
+                <div class="input-shell">
+                  <input id="run-min" name="runMin" type="text" inputmode="numeric" autocomplete="off" placeholder="例 4" aria-describedby="run-full-mark run-error">
+                  <span class="unit" aria-hidden="true">分</span>
+                </div>
+                <label class="sr-only" for="run-sec">长跑秒数</label>
+                <div class="input-shell">
+                  <input id="run-sec" name="runSec" type="text" inputmode="decimal" autocomplete="off" placeholder="例 25" aria-describedby="run-full-mark run-error">
+                  <span class="unit" aria-hidden="true">秒</span>
+                </div>
+              </div>
+              <p class="field-error" id="run-error"></p>
+            </div>
+
+            <div class="field" id="field-shuttle">
+              <div class="field-head">
+                <label class="field-title" for="shuttle-time">10 米×4 往返跑</label>
+                <span class="full-mark" id="shuttle-full-mark">满分 13.1 秒</span>
+              </div>
+              <div class="input-row">
+                <div class="input-shell">
+                  <input id="shuttle-time" name="shuttle" type="text" inputmode="decimal" autocomplete="off" placeholder="例 13.1" aria-describedby="shuttle-full-mark shuttle-error">
+                  <span class="unit" aria-hidden="true">秒</span>
+                </div>
+              </div>
+              <p class="field-error" id="shuttle-error"></p>
+            </div>
+
+            <div class="field" id="field-strength">
+              <div class="field-head">
+                <label class="field-title" for="strength-count">力量 <span class="field-sub" id="strength-exercise">俯卧撑</span></label>
+                <span class="full-mark" id="strength-full-mark">满分 34 次</span>
+              </div>
+              <div class="input-row">
+                <div class="input-shell">
+                  <input id="strength-count" name="strength" type="text" inputmode="numeric" autocomplete="off" placeholder="例 34" aria-describedby="strength-full-mark strength-error">
+                  <span class="unit" aria-hidden="true">次</span>
+                </div>
+              </div>
+              <p class="field-error" id="strength-error"></p>
+            </div>
+          </div>
+
+          <p class="form-error" id="form-error" hidden></p>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="calculate-button">
+              <span>计算得分</span>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4 10h11M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+            <button class="btn btn-secondary" type="button" id="reset-button" title="清空成绩和结果，保留当前组别">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.1 8.2A6.2 6.2 0 1 1 5.9 14.5M4.1 8.2V4.5M4.1 8.2h3.7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span>重置</span>
+            </button>
+          </div>
+
+          <p class="local-note">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <rect x="4.4" y="8.8" width="11.2" height="8" rx="2" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M7.1 8.8V6.7a2.9 2.9 0 0 1 5.8 0v2.1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span>所有计算仅在当前浏览器中完成，成绩不会被上传或保存。</span>
+          </p>
+        </form>
+      </section>
+
+      <section class="panel result-panel" id="result-panel" aria-labelledby="result-title">
+        <header class="panel-head">
+          <span class="step" aria-hidden="true">02</span>
+          <div>
+            <h2 id="result-title" tabindex="-1">单项成绩</h2>
+            <p id="result-subtitle">结果会显示在这里</p>
+          </div>
+        </header>
+
+        <div class="result-body" id="result-body">
+          <div class="result-empty">
+            <div class="empty-visual" aria-hidden="true">
+              <div class="empty-gauge">
+                <div class="empty-gauge-text">
+                  <strong>100</strong>
+                  <small>单项满分</small>
+                </div>
+              </div>
+              <span class="empty-chip empty-chip--run">跑</span>
+              <span class="empty-chip empty-chip--shuttle">返</span>
+              <span class="empty-chip empty-chip--strength">力</span>
+            </div>
+            <h3>等待你的成绩</h3>
+            <p>填写任意一项或全部三项成绩，点击「计算得分」，这里会显示单项分数与扣分明细。</p>
+          </div>
+        </div>
+
+        <p class="result-footnote">
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <circle cx="10" cy="10" r="6.7" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M10 9.2v4M10 6.7v.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          </svg>
+          <span>30 岁（含）以下标准 · 单项独立计分，不汇总总分；未填写的项目不计分。</span>
+        </p>
+      </section>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <span class="footer-brand">体测单项算分</span>
+      <span>本地计算 · 无需登录 · 不保存成绩</span>
+    </div>
+  </footer>
+
+  <div id="live-region" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="placeholder-template">
+    <div class="result-empty">
+      <div class="empty-visual" aria-hidden="true">
+        <div class="empty-gauge">
+          <div class="empty-gauge-text">
+            <strong>100</strong>
+            <small>单项满分</small>
+          </div>
+        </div>
+        <span class="empty-chip empty-chip--run">跑</span>
+        <span class="empty-chip empty-chip--shuttle">返</span>
+        <span class="empty-chip empty-chip--strength">力</span>
+      </div>
+      <h3 data-slot="title"></h3>
+      <p data-slot="text"></p>
+    </div>
+  </template>
+
+  <template id="alert-template">
+    <div class="result-alert" data-tone="error">
+      <span class="result-alert__mark" data-slot="mark" aria-hidden="true"></span>
+      <p data-slot="text"></p>
+    </div>
+  </template>
+
+  <template id="score-card-template">
+    <article class="score-card" data-tone="run">
+      <div class="score-top">
+        <span class="score-glyph" aria-hidden="true"></span>
+        <div class="score-name">
+          <h3></h3>
+          <p></p>
+        </div>
+        <div class="score-block">
+          <span class="score-number"></span>
+          <span class="score-unit">分</span>
+        </div>
+      </div>
+      <div class="score-track" aria-hidden="true">
+        <span class="score-fill"></span>
+      </div>
+      <div class="score-meta">
+        <div>
+          <small>实际成绩</small>
+          <strong data-slot="actual"></strong>
+        </div>
+        <div>
+          <small>满分线</small>
+          <strong data-slot="full"></strong>
+        </div>
+      </div>
+      <div class="score-deduction">
+        <span data-slot="basis"></span>
+        <strong data-slot="deduct"></strong>
+      </div>
+    </article>
+  </template>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // 30 岁（含）以下标准阈值
+      const THRESHOLDS = Object.freeze({
+        male: Object.freeze({
+          run: 4 * 60 + 25,
+          shuttle: 13.1,
+          strength: 34
+        }),
+        female: Object.freeze({
+          run: 4 * 60 + 20,
+          shuttle: 14.1,
+          strength: 43
+        })
+      });
+
+      const GROUPS = Object.freeze({
+        male: Object.freeze({
+          label: '男子组',
+          runDistance: '1000 米',
+          strengthName: '俯卧撑'
+        }),
+        female: Object.freeze({
+          label: '女子组',
+          runDistance: '800 米',
+          strengthName: '仰卧起坐'
+        })
+      });
+
+      const LIMITS = Object.freeze({
+        runMinutes: 999,
+        shuttleSeconds: 999.9,
+        strengthCount: 9999
+      });
+
+      const state = { view: 'idle' };
+
+      const form = document.getElementById('score-form');
+      const inputs = {
+        runMin: document.getElementById('run-min'),
+        runSec: document.getElementById('run-sec'),
+        shuttle: document.getElementById('shuttle-time'),
+        strength: document.getElementById('strength-count')
+      };
+      const fields = {
+        run: {
+          root: document.getElementById('field-run'),
+          error: document.getElementById('run-error'),
+          inputs: [inputs.runMin, inputs.runSec]
+        },
+        shuttle: {
+          root: document.getElementById('field-shuttle'),
+          error: document.getElementById('shuttle-error'),
+          inputs: [inputs.shuttle]
+        },
+        strength: {
+          root: document.getElementById('field-strength'),
+          error: document.getElementById('strength-error'),
+          inputs: [inputs.strength]
+        }
+      };
+      const resultTitle = document.getElementById('result-title');
+      const resultSubtitle = document.getElementById('result-subtitle');
+      const resultBody = document.getElementById('result-body');
+      const resultPanel = document.getElementById('result-panel');
+      const formError = document.getElementById('form-error');
+      const resetButton = document.getElementById('reset-button');
+      const liveRegion = document.getElementById('live-region');
+      const runDistance = document.getElementById('run-distance');
+      const runFullMark = document.getElementById('run-full-mark');
+      const shuttleFullMark = document.getElementById('shuttle-full-mark');
+      const strengthExercise = document.getElementById('strength-exercise');
+      const strengthFullMark = document.getElementById('strength-full-mark');
+      const templates = {
+        placeholder: document.getElementById('placeholder-template'),
+        alert: document.getElementById('alert-template'),
+        card: document.getElementById('score-card-template')
+      };
+
+      let announceTimer = 0;
+
+      /* ---------- 算分函数：对应题目给出的规则 ---------- */
+
+      function roundScore(value) {
+        return Math.round((value + Number.EPSILON) * 100) / 100;
+      }
+
+      function runScore(sec, th) {
+        if (sec === null || sec === undefined) return null;
+        return Math.max(0, roundScore(100 - Math.max(0, sec - th) * 0.5));
+      }
+
+      function shuttleScore(sec, th) {
+        if (sec === null || sec === undefined) return null;
+        return Math.max(0, roundScore(100 - Math.max(0, sec - th) / 0.1 * 1));
+      }
+
+      function strengthScore(n, th) {
+        if (n === null || n === undefined) return null;
+        return Math.max(0, roundScore(100 - Math.max(0, th - n) * 1));
+      }
+
+      /* ---------- 显示与文案辅助 ---------- */
+
+      function formatNumber(value, digits) {
+        return Number(value.toFixed(digits === undefined ? 2 : digits)).toString();
+      }
+
+      function formatScore(value) {
+        return value.toFixed(2);
+      }
+
+      function formatSecondsPart(seconds) {
+        const normalized = formatNumber(seconds, 1);
+        const parts = normalized.split('.');
+        const whole = parts[0].padStart(2, '0');
+        return parts[1] ? whole + '.' + parts[1] : whole;
+      }
+
+      function formatRunCompact(minutes, seconds) {
+        return minutes + '′' + formatSecondsPart(seconds) + '″';
+      }
+
+      function announce(message) {
+        window.clearTimeout(announceTimer);
+        liveRegion.textContent = '';
+        announceTimer = window.setTimeout(function () {
+          liveRegion.textContent = message;
+        }, 30);
+      }
+
+      function cloneTemplate(template) {
+        return template.content.cloneNode(true);
+      }
+
+      function replaceResultContent(nodes) {
+        resultBody.textContent = '';
+        nodes.forEach(function (node) {
+          resultBody.appendChild(node);
+        });
+      }
+
+      function createAlert(tone, text) {
+        const fragment = cloneTemplate(templates.alert);
+        const alert = fragment.querySelector('.result-alert');
+        alert.dataset.tone = tone;
+        alert.querySelector('[data-slot="mark"]').textContent = tone === 'info' ? 'i' : '!';
+        alert.querySelector('[data-slot="text"]').textContent = text;
+        return fragment;
+      }
+
+      function createPlaceholder(title, text) {
+        const fragment = cloneTemplate(templates.placeholder);
+        fragment.querySelector('[data-slot="title"]').textContent = title;
+        fragment.querySelector('[data-slot="text"]').textContent = text;
+        return fragment;
+      }
+
+      function setResultHeader(subtitle) {
+        resultSubtitle.textContent = subtitle;
+      }
+
+      function showIdleResult() {
+        state.view = 'idle';
+        setResultHeader('结果会显示在这里');
+        replaceResultContent([
+          createPlaceholder(
+            '等待你的成绩',
+            '填写任意一项或全部三项成绩，点击「计算得分」，这里会显示单项分数与扣分明细。'
+          )
+        ]);
+      }
+
+      function showStaleResult(message) {
+        state.view = 'stale';
+        setResultHeader('输入已更新，待重新计算');
+        replaceResultContent([
+          createAlert('info', message || '成绩已更新，请重新点击「计算得分」。'),
+          createPlaceholder(
+            '需要重新计算',
+            '修改成绩或组别后，旧结果会先收起，避免看到过期的分数。'
+          )
+        ]);
+      }
+
+      function showErrorResult(alertText, title, text) {
+        state.view = 'error';
+        setResultHeader('请检查表单中的输入');
+        replaceResultContent([
+          createAlert('error', alertText),
+          createPlaceholder(
+            title || '暂时无法计算',
+            text || '请修正表单中的输入后，重新点击「计算得分」。'
+          )
+        ]);
+      }
+
+      /* ---------- 组别与表单状态 ---------- */
+
+      function getSelectedGroup() {
+        const checked = form.querySelector('input[name="group"]:checked');
+        return checked ? checked.value : null;
+      }
+
+      function updateGroupUI(groupKey) {
+        const group = GROUPS[groupKey];
+        const threshold = THRESHOLDS[groupKey];
+        if (!group || !threshold) return;
+
+        const fullMinutes = Math.floor(threshold.run / 60);
+        const fullSeconds = threshold.run % 60;
+        const fullSecondsText = String(fullSeconds).padStart(2, '0');
+
+        runDistance.textContent = group.runDistance;
+        runFullMark.textContent = '满分 ' + fullMinutes + '′' + fullSecondsText + '″';
+        inputs.runMin.placeholder = '例 ' + fullMinutes;
+        inputs.runSec.placeholder = '例 ' + fullSecondsText;
+
+        shuttleFullMark.textContent = '满分 ' + threshold.shuttle.toFixed(1) + ' 秒';
+        inputs.shuttle.placeholder = '例 ' + threshold.shuttle.toFixed(1);
+
+        strengthExercise.textContent = group.strengthName;
+        strengthFullMark.textContent = '满分 ' + threshold.strength + ' 次';
+        inputs.strength.placeholder = '例 ' + threshold.strength;
+      }
+
+      function clearFieldError(fieldKey) {
+        const field = fields[fieldKey];
+        if (!field) return;
+        field.root.classList.remove('has-error');
+        field.error.textContent = '';
+        field.inputs.forEach(function (input) {
+          input.removeAttribute('aria-invalid');
+        });
+      }
+
+      function clearAllFieldErrors() {
+        Object.keys(fields).forEach(clearFieldError);
+      }
+
+      function setFieldError(fieldKey, message) {
+        const field = fields[fieldKey];
+        if (!field) return;
+        field.root.classList.add('has-error');
+        field.error.textContent = message;
+        field.inputs.forEach(function (input) {
+          input.setAttribute('aria-invalid', 'true');
+        });
+      }
+
+      function clearFormError() {
+        formError.textContent = '';
+        formError.hidden = true;
+      }
+
+      function setFormError(message) {
+        formError.textContent = message;
+        formError.hidden = false;
+      }
+
+      function fieldKeyForInput(input) {
+        if (input === inputs.runMin || input === inputs.runSec) return 'run';
+        if (input === inputs.shuttle) return 'shuttle';
+        if (input === inputs.strength) return 'strength';
+        return null;
+      }
+
+      /* ---------- 输入读取与校验 ---------- */
+
+      function validateRun() {
+        const minRaw = inputs.runMin.value.trim();
+        const secRaw = inputs.runSec.value.trim();
+
+        if (minRaw === '' && secRaw === '') {
+          return { value: null };
+        }
+
+        if (minRaw === '' || secRaw === '') {
+          return {
+            error: '请同时填写长跑的分和秒（秒数可填 0，但不能留空）。',
+            focus: minRaw === '' ? inputs.runMin : inputs.runSec
+          };
+        }
+
+        if (!/^\d+$/.test(minRaw)) {
+          return { error: '分钟数须为不小于 0 的整数。', focus: inputs.runMin };
+        }
+
+        const minutes = Number(minRaw);
+        if (minutes > LIMITS.runMinutes) {
+          return { error: '分钟数不能超过 ' + LIMITS.runMinutes + '。', focus: inputs.runMin };
+        }
+
+        if (!/^\d+(?:\.\d)?$/.test(secRaw)) {
+          return {
+            error: '秒数须为 0–59.9 之间的数字，最多保留 1 位小数。',
+            focus: inputs.runSec
+          };
+        }
+
+        const seconds = Number(secRaw);
+        if (seconds >= 60) {
+          return { error: '秒数必须小于 60。', focus: inputs.runSec };
+        }
+
+        const totalSeconds = Math.round((minutes * 60 + seconds) * 10) / 10;
+        if (totalSeconds <= 0) {
+          return { error: '长跑总用时必须大于 0 秒。', focus: inputs.runMin };
+        }
+
+        return {
+          value: {
+            minutes: minutes,
+            seconds: seconds,
+            totalSeconds: totalSeconds
+          }
+        };
+      }
+
+      function validateShuttle() {
+        const raw = inputs.shuttle.value.trim();
+
+        if (raw === '') {
+          return { value: null };
+        }
+
+        if (!/^\d+(?:\.\d)?$/.test(raw)) {
+          return {
+            error: '用时须为数字，最多保留 1 位小数。',
+            focus: inputs.shuttle
+          };
+        }
+
+        const seconds = Number(raw);
+        if (seconds <= 0) {
+          return { error: '往返跑用时必须大于 0 秒。', focus: inputs.shuttle };
+        }
+        if (seconds > LIMITS.shuttleSeconds) {
+          return {
+            error: '往返跑用时不能超过 ' + LIMITS.shuttleSeconds + ' 秒。',
+            focus: inputs.shuttle
+          };
+        }
+
+        return { value: seconds };
+      }
+
+      function validateStrength() {
+        const raw = inputs.strength.value.trim();
+
+        if (raw === '') {
+          return { value: null };
+        }
+
+        if (!/^\d+$/.test(raw)) {
+          return {
+            error: '次数须为 0–' + LIMITS.strengthCount + ' 之间的整数（不能填小数或负数）。',
+            focus: inputs.strength
+          };
+        }
+
+        const count = Number(raw);
+        if (count > LIMITS.strengthCount) {
+          return {
+            error: '次数不能超过 ' + LIMITS.strengthCount + ' 次。',
+            focus: inputs.strength
+          };
+        }
+
+        return { value: count };
+      }
+
+      function validateForm() {
+        const errors = {};
+        const focusOrder = [];
+        const groupKey = getSelectedGroup();
+
+        if (!groupKey || !GROUPS[groupKey]) {
+          errors.group = '请选择男子组或女子组后再计算。';
+          focusOrder.push(form.querySelector('input[name="group"]'));
+        }
+
+        const run = validateRun();
+        if (run.error) {
+          errors.run = run.error;
+          focusOrder.push(run.focus);
+        }
+
+        const shuttle = validateShuttle();
+        if (shuttle.error) {
+          errors.shuttle = shuttle.error;
+          focusOrder.push(shuttle.focus);
+        }
+
+        const strength = validateStrength();
+        if (strength.error) {
+          errors.strength = strength.error;
+          focusOrder.push(strength.focus);
+        }
+
+        return {
+          groupKey: groupKey,
+          values: {
+            run: run.value ?? null,
+            shuttle: shuttle.value ?? null,
+            strength: strength.value ?? null
+          },
+          errors: errors,
+          focus: focusOrder[0] || null
+        };
+      }
+
+      /* ---------- 结果计算与展示 ---------- */
+
+      function buildRunResult(run, groupKey) {
+        const threshold = THRESHOLDS[groupKey].run;
+        const group = GROUPS[groupKey];
+        const over = Math.max(0, run.totalSeconds - threshold);
+        const rawScore = 100 - over * 0.5;
+        const score = runScore(run.totalSeconds, threshold);
+        const deduction = roundScore(100 - score);
+        const fullMinutes = Math.floor(threshold / 60);
+        const fullSeconds = threshold % 60;
+
+        let basis;
+        let deductionText;
+        let perfect = score === 100;
+
+        if (over === 0) {
+          const faster = formatNumber(threshold - run.totalSeconds, 1);
+          basis = Number(faster) > 0
+            ? '快于满分线 ' + faster + ' 秒，最高 100 分'
+            : '达到满分线';
+          deductionText = '不扣分';
+        } else if (rawScore < 0) {
+          basis = '超时 ' + formatNumber(over, 1) + ' 秒，按规则应扣 ' + formatScore(over * 0.5) + ' 分';
+          deductionText = '单项最低 0 分';
+        } else {
+          basis = '超时 ' + formatNumber(over, 1) + ' 秒 × 0.5 分/秒';
+          deductionText = '扣 ' + formatScore(deduction) + ' 分';
+        }
+
+        return {
+          tone: 'run',
+          glyph: '跑',
+          title: '长跑',
+          subtitle: group.label + ' · ' + group.runDistance,
+          score: score,
+          actual: formatRunCompact(run.minutes, run.seconds),
+          full: formatRunCompact(fullMinutes, fullSeconds),
+          basis: basis,
+          deductionText: deductionText,
+          perfect: perfect
+        };
+      }
+
+      function buildShuttleResult(seconds, groupKey) {
+        const threshold = THRESHOLDS[groupKey].shuttle;
+        const group = GROUPS[groupKey];
+        const over = Math.max(0, seconds - threshold);
+        const rawScore = 100 - over / 0.1 * 1;
+        const score = shuttleScore(seconds, threshold);
+        const deduction = roundScore(100 - score);
+
+        let basis;
+        let deductionText;
+
+        if (over === 0) {
+          const faster = formatNumber(threshold - seconds, 1);
+          basis = Number(faster) > 0
+            ? '快于满分线 ' + faster + ' 秒，最高 100 分'
+            : '达到满分线';
+          deductionText = '不扣分';
+        } else if (rawScore < 0) {
+          basis = '超时 ' + formatNumber(over, 1) + ' 秒，每 0.1 秒扣 1 分，应扣 ' + formatScore(over / 0.1) + ' 分';
+          deductionText = '单项最低 0 分';
+        } else {
+          basis = '超时 ' + formatNumber(over, 1) + ' 秒，每 0.1 秒扣 1 分';
+          deductionText = '扣 ' + formatScore(deduction) + ' 分';
+        }
+
+        return {
+          tone: 'shuttle',
+          glyph: '返',
+          title: '10 米×4 往返跑',
+          subtitle: group.label + ' · 速度',
+          score: score,
+          actual: formatNumber(seconds, 1) + ' 秒',
+          full: threshold.toFixed(1) + ' 秒',
+          basis: basis,
+          deductionText: deductionText,
+          perfect: score === 100
+        };
+      }
+
+      function buildStrengthResult(count, groupKey) {
+        const threshold = THRESHOLDS[groupKey].strength;
+        const group = GROUPS[groupKey];
+        const missing = Math.max(0, threshold - count);
+        const rawScore = 100 - missing * 1;
+        const score = strengthScore(count, threshold);
+        const deduction = roundScore(100 - score);
+
+        let basis;
+        let deductionText;
+
+        if (missing === 0) {
+          const extra = count - threshold;
+          basis = extra > 0
+            ? '高于满分线 ' + extra + ' 次，最高 100 分'
+            : '达到满分线';
+          deductionText = '不扣分';
+        } else if (rawScore < 0) {
+          basis = '少于满分线 ' + missing + ' 次，按规则应扣 ' + formatScore(missing * 1) + ' 分';
+          deductionText = '单项最低 0 分';
+        } else {
+          basis = '少于满分线 ' + missing + ' 次 × 1 分/次';
+          deductionText = '扣 ' + formatScore(deduction) + ' 分';
+        }
+
+        return {
+          tone: 'strength',
+          glyph: '力',
+          title: '力量',
+          subtitle: group.label + ' · ' + group.strengthName,
+          score: score,
+          actual: count + ' 次',
+          full: threshold + ' 次',
+          basis: basis,
+          deductionText: deductionText,
+          perfect: score === 100
+        };
+      }
+
+      function calculateResults(values, groupKey) {
+        const results = [];
+        if (values.run) results.push(buildRunResult(values.run, groupKey));
+        if (values.shuttle !== null) results.push(buildShuttleResult(values.shuttle, groupKey));
+        if (values.strength !== null) results.push(buildStrengthResult(values.strength, groupKey));
+        return results;
+      }
+
+      function renderScoreCards(results) {
+        const fragment = document.createDocumentFragment();
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        results.forEach(function (result, index) {
+          const cardFragment = cloneTemplate(templates.card);
+          const card = cardFragment.querySelector('.score-card');
+          card.dataset.tone = result.tone;
+          card.style.setProperty('--delay', reducedMotion ? '0ms' : (index * 70) + 'ms');
+
+          card.querySelector('.score-glyph').textContent = result.glyph;
+          card.querySelector('.score-name h3').textContent = result.title;
+          card.querySelector('.score-name p').textContent = result.subtitle;
+          card.querySelector('.score-number').textContent = formatScore(result.score);
+          card.querySelector('.score-fill').style.setProperty('--score', result.score + '%');
+          card.querySelector('[data-slot="actual"]').textContent = result.actual;
+          card.querySelector('[data-slot="full"]').textContent = result.full;
+          card.querySelector('[data-slot="basis"]').textContent = result.basis;
+          card.querySelector('[data-slot="deduct"]').textContent = result.deductionText;
+
+          const deductionBox = card.querySelector('.score-deduction');
+          deductionBox.classList.toggle('is-perfect', result.perfect);
+
+          fragment.appendChild(cardFragment);
+        });
+
+        const list = document.createElement('div');
+        list.className = 'score-list';
+        list.appendChild(fragment);
+        resultBody.textContent = '';
+        resultBody.appendChild(list);
+      }
+
+      function focusResultTitle() {
+        resultTitle.focus({ preventScroll: true });
+        if (window.matchMedia('(max-width: 940px)').matches) {
+          const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          resultPanel.scrollIntoView({
+            behavior: reducedMotion ? 'auto' : 'smooth',
+            block: 'start'
+          });
+        }
+      }
+
+      function handleCalculate() {
+        clearAllFieldErrors();
+        clearFormError();
+
+        const validation = validateForm();
+        const errorKeys = Object.keys(validation.errors);
+        const anyValue = validation.values.run !== null || validation.values.shuttle !== null || validation.values.strength !== null;
+
+        if (errorKeys.length > 0) {
+          ['run', 'shuttle', 'strength'].forEach(function (key) {
+            if (validation.errors[key]) {
+              setFieldError(key, validation.errors[key]);
+            }
+          });
+
+          if (validation.errors.group) {
+            setFormError(validation.errors.group);
+          }
+
+          showErrorResult(
+            '暂时无法计算，请修正标红内容后再试。',
+            '暂时无法计算',
+            '请根据表单中的提示检查输入，修正后重新点击「计算得分」。'
+          );
+          announce('暂时无法计算，请检查标红的输入。');
+          if (validation.focus) {
+            validation.focus.focus();
+          }
+          return;
+        }
+
+        if (!anyValue) {
+          const message = '请至少填写一项完整成绩后再计算。';
+          setFormError(message);
+          showErrorResult(
+            message,
+            '还没有可计算的成绩',
+            '长跑需同时填写分和秒；其他项目填写任意一项即可开始计算。'
+          );
+          announce(message);
+          inputs.runMin.focus();
+          return;
+        }
+
+        const results = calculateResults(validation.values, validation.groupKey);
+        state.view = 'success';
+        setResultHeader(GROUPS[validation.groupKey].label + ' · 已计算 ' + results.length + ' 项');
+        renderScoreCards(results);
+
+        const summary = results.map(function (result) {
+          return result.title + ' ' + formatScore(result.score) + ' 分';
+        }).join('，');
+        announce(GROUPS[validation.groupKey].label + '计算完成：' + summary + '。');
+        focusResultTitle();
+      }
+
+      /* ---------- 事件绑定 ---------- */
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        handleCalculate();
+      });
+
+      form.addEventListener('change', function (event) {
+        if (!event.target.matches('input[name="group"]')) return;
+
+        const groupKey = event.target.value;
+        updateGroupUI(groupKey);
+        clearAllFieldErrors();
+        clearFormError();
+
+        if (state.view === 'success' || state.view === 'error') {
+          showStaleResult('组别已切换，请重新点击「计算得分」。');
+          announce('已切换为' + GROUPS[groupKey].label + '，请重新计算。');
+        }
+      });
+
+      form.addEventListener('input', function (event) {
+        const target = event.target;
+        if (!target.matches('input[type="text"]')) return;
+
+        const fieldKey = fieldKeyForInput(target);
+        if (fieldKey) {
+          clearFieldError(fieldKey);
+        }
+        clearFormError();
+
+        if (state.view === 'success') {
+          showStaleResult('成绩已更新，请重新点击「计算得分」。');
+          announce('成绩已更新，请重新计算。');
+        }
+      });
+
+      resetButton.addEventListener('click', function () {
+        const currentGroup = getSelectedGroup() || 'male';
+        Object.keys(inputs).forEach(function (key) {
+          inputs[key].value = '';
+        });
+        clearAllFieldErrors();
+        clearFormError();
+        updateGroupUI(currentGroup);
+        showIdleResult();
+        announce('成绩与结果已清空，已保留当前组别。');
+      });
+
+      /* ---------- 初始化 ---------- */
+
+      const initialGroup = getSelectedGroup() || 'male';
+      if (!getSelectedGroup()) {
+        const male = form.querySelector('input[name="group"][value="male"]');
+        if (male) male.checked = true;
+      }
+      updateGroupUI(initialGroup);
+      showIdleResult();
+    }());
+  </script>
+</body>
+</html>
